@@ -877,9 +877,7 @@ export function AdminUserDetail() {
                 : <p style={{ fontSize: 13, color: 'hsl(40 6% 85%)', padding: '8px 0' }}>{user.lastName}</p>}
             </Field>
             <Field label="Email">
-              {editing
-                ? <input style={inp} type="email" value={form.email ?? ''} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
-                : <p style={{ fontSize: 13, color: 'hsl(40 6% 85%)', padding: '8px 0' }}>{user.email}</p>}
+              <p style={{ fontSize: 13, color: 'hsl(40 6% 85%)', padding: '8px 0', wordBreak: 'break-all' }}>{user.email}</p>
             </Field>
             <Field label="Phone">
               {editing
