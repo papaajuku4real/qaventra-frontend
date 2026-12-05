@@ -20,6 +20,7 @@ interface UserStats {
   tradeProgress?:   number
   signalStrength?:  number
   kycStatus:        string
+  plan?:            string
 }
 
 interface Transaction {
@@ -790,7 +791,8 @@ export function DashboardHome() {
             PRO:          { label: 'Pro Plan',          Icon: Shield,   c: '#fdba74', rgb: '251,146,60',  cardBg: 'hsl(25 35% 6%)',  description: 'Your Pro plan is active. Advanced returns and premium features unlocked.' },
             ELITE:        { label: 'Elite Plan',        Icon: Crown,    c: '#fcd34d', rgb: '245,158,11',  cardBg: 'hsl(40 30% 5%)',  description: 'Your Elite plan is active. You have access to our highest returns and premium features.' },
           }
-          const plan = user?.plan ?? 'NONE'
+          // Prefer the plan from /user/stats (fetched fresh on every visit), so an admin change shows at once
+          const plan = stats?.plan ?? user?.plan ?? 'NONE'
           const cfg = PLAN_CONFIG[plan]
 
           if (!cfg) {

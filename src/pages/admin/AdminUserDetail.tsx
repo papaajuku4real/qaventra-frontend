@@ -22,6 +22,7 @@ interface UserDetail {
   postalCode?:      string
   dateOfBirth?:     string
   status:           string
+  emailVerified?:   boolean
   kycStatus:        string
   plan:             string
   balance:          number
@@ -166,6 +167,11 @@ export function AdminUserDetail() {
   const [codeErr,            setCodeErr]            = useState('')
   const [codeLoading,        setCodeLoading]        = useState(false)
 
+  // Email verification state
+  const [emailActing, setEmailActing] = useState(false)
+  const [emailMsg,    setEmailMsg]    = useState('')
+  const [emailErr,    setEmailErr]    = useState('')
+
   // Wallet state
   const [walletAddress,      setWalletAddress]      = useState<string | null>(null)
   const [walletVerified,     setWalletVerified]     = useState(false)
@@ -276,6 +282,22 @@ export function AdminUserDetail() {
       setCodeErr(e.message ?? 'Failed to set code.')
     } finally {
       setCodeSaving(false)
+    }
+  }
+
+  // ── Email verification ─────────────────────────────────────────────────────
+  async function doEmailVerify(verified: boolean) {
+    if (!id) return
+    setEmailActing(true); setEmailMsg(''); setEmailErr('')
+    try {
+      await adminApi.post(`/admin/users/${id}/email-verified`, { verified })
+      setUser(u => u ? { ...u, emailVerified: verified } : u)
+      setEmailMsg(verified ? 'Email marked as verified.' : 'Email marked as not verified.')
+      setTimeout(() => setEmailMsg(''), 3500)
+    } catch (e: any) {
+      setEmailErr(e.message ?? 'Action failed.')
+    } finally {
+      setEmailActing(false)
     }
   }
 
@@ -674,6 +696,59 @@ export function AdminUserDetail() {
               </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* ── EMAIL VERIFICATION SECTION ── */}
+      <div style={{ background: 'hsl(222 60% 5%)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 14, overflow: 'hidden', marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+          <Mail size={15} style={{ color: '#60a5fa' }} />
+          <p style={{ fontSize: 14, fontWeight: 700, color: 'hsl(40 6% 90%)' }}>Email Verification</p>
+          <span style={{ marginLeft: 'auto', fontSize: 11, color: 'hsl(240 5% 45%)' }}>Use if the verification email didn't arrive</span>
+        </div>
+        <div style={{ padding: '18px 20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: `1px solid ${user.emailVerified ? 'rgba(74,222,128,0.25)' : 'rgba(245,158,11,0.2)'}`, marginBottom: 14 }}>
+            <div style={{ width: 32, height: 32, borderRadius: '0.5rem', flexShrink: 0, background: user.emailVerified ? 'rgba(74,222,128,0.12)' : 'rgba(245,158,11,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {user.emailVerified ? <CheckCircle2 size={15} style={{ color: '#4ade80' }} /> : <Clock size={15} style={{ color: '#f59e0b' }} />}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ fontSize: 11, color: user.emailVerified ? '#4ade80' : '#f59e0b', fontWeight: 600, marginBottom: 2 }}>
+                {user.emailVerified ? 'VERIFIED' : 'NOT VERIFIED'}
+              </p>
+              <p style={{ fontSize: 13, color: 'hsl(40 6% 82%)', wordBreak: 'break-all' }}>{user.email}</p>
+            </div>
+          </div>
+
+          {emailMsg && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.2)', marginBottom: 12 }}>
+              <Check size={13} style={{ color: '#4ade80' }} />
+              <span style={{ fontSize: 12, color: '#4ade80' }}>{emailMsg}</span>
+            </div>
+          )}
+          {emailErr && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.2)', marginBottom: 12 }}>
+              <AlertTriangle size={13} style={{ color: '#f87171' }} />
+              <span style={{ fontSize: 12, color: '#f87171' }}>{emailErr}</span>
+            </div>
+          )}
+
+          {user.emailVerified ? (
+            <button
+              onClick={() => doEmailVerify(false)} disabled={emailActing}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8, background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.25)', color: '#f87171', fontSize: 12, fontWeight: 700, cursor: emailActing ? 'not-allowed' : 'pointer', opacity: emailActing ? 0.6 : 1 }}
+            >
+              {emailActing ? <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} /> : <X size={12} />}
+              Mark as Not Verified
+            </button>
+          ) : (
+            <button
+              onClick={() => doEmailVerify(true)} disabled={emailActing}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8, background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.3)', color: '#4ade80', fontSize: 12, fontWeight: 700, cursor: emailActing ? 'not-allowed' : 'pointer', opacity: emailActing ? 0.6 : 1 }}
+            >
+              {emailActing ? <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} /> : <CheckCircle2 size={12} />}
+              Verify Email
+            </button>
+          )}
         </div>
       </div>
 

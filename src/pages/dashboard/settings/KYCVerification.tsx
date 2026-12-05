@@ -223,7 +223,6 @@ export function KYCVerification() {
       ? { level: 'Level 1 — Email Verified', status: 'Verified',     color: '#60a5fa', bg: 'rgba(96,165,250,0.1)', icon: CheckCircle2 }
       : { level: 'Level 1 — Email Verified', status: 'Not Verified', color: '#94a3b8', bg: 'rgba(148,163,184,0.1)', icon: AlertCircle },
     { level: 'Level 2 — Identity (KYC)', status: k.label, color: k.color, bg: k.bg, icon: k.icon },
-    { level: 'Level 3 — Enhanced Due Diligence', status: 'Locked', color: '#94a3b8', bg: 'rgba(148,163,184,0.1)', icon: Shield },
   ]
 
   const showForm = status === 'NOT_SUBMITTED' || (status === 'REJECTED' && resubmitting)
